@@ -44,6 +44,12 @@ function resolveSiteUrl(): { url: string; verified: boolean } {
 
 const resolvedSite = resolveSiteUrl();
 
+export const HOME_VIDEO_POSTER = {
+  src: '/images/brand/landing-landscape-poster.webp',
+  width: 1280,
+  height: 720,
+};
+
 export const SITE_CONFIG: SiteConfig = {
   brandName: '3VENI SPHERE',
   tagline: 'Invest With Confidence',

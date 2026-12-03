@@ -1,4 +1,5 @@
 import type { FutureHomeConcept, LandPlot } from '@/types/property';
+import { BARANGA_AREA } from '@/data/barangaSite';
 
 /**
  * SAMPLE SHOWCASE PORTFOLIO DATA (DEMO INVENTORY MODE)
@@ -283,6 +284,7 @@ export const PREFERRED_LOCATIONS: string[] = [
   'Wooded / Greenbelt Enclaves',
   'Orchard & Courtyard Clusters',
   'Open to Advisory Recommendation',
+  BARANGA_AREA,
 ];
 
 export function getPlotBySlug(slug: string): LandPlot | undefined {

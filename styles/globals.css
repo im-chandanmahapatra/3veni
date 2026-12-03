@@ -21,6 +21,14 @@
 }
 
 @layer base {
+  :root {
+    --site-content-width: 86rem;
+    --site-gutter: 1.25rem;
+    --home-header-height: 4.25rem;
+    --home-section-space: 2.5rem;
+    --home-block-gap: 1.5rem;
+  }
+
   html {
     font-family: var(--font-sans);
     background-color: #F6F1E7;
@@ -32,6 +40,45 @@
     html {
       scroll-behavior: auto;
     }
+  }
+}
+
+@media (min-width: 40rem) {
+  :root {
+    --site-gutter: 2rem;
+    --home-section-space: 3rem;
+    --home-block-gap: 2rem;
+  }
+}
+
+@media (min-width: 64rem) {
+  :root {
+    --site-gutter: 3rem;
+    --home-header-height: 4.75rem;
+    --home-section-space: 3.5rem;
+  }
+}
+
+@layer components {
+  .site-container {
+    inline-size: 100%;
+    max-inline-size: var(--site-content-width);
+    margin-inline: auto;
+    padding-inline: var(--site-gutter);
+  }
+
+  .home-section {
+    padding-block: var(--home-section-space);
+    scroll-margin-block-start: var(--home-header-height);
+  }
+
+  .home-hero-scene {
+    padding-block-start: var(--home-header-height);
+  }
+
+  .home-section:focus,
+  .home-hero:focus {
+    outline: none;
   }
 }
 
@@ -117,12 +164,30 @@
   }
 }
 
+@keyframes home-scroll-sweep {
+  from {
+    transform: translateY(-100%);
+  }
+  72%, to {
+    transform: translateY(250%);
+  }
+}
+
 @media (prefers-reduced-motion: no-preference) {
+  .home-scroll-line::after {
+    position: absolute;
+    inset: 0 0 auto;
+    height: 45%;
+    content: "";
+    background-color: var(--color-ivory);
+    animation: home-scroll-sweep 1.8s ease-in-out 900ms 2 both;
+  }
+
   .hero-vista-active {
     animation: subtle-vista-drift 9.5s ease-out forwards;
   }
 
-  .route-transition-enter {
+  .route-transition-enter:not(:has(> .home-page)) {
     animation: route-settle 380ms cubic-bezier(0.16, 1, 0.3, 1) both;
   }
 }

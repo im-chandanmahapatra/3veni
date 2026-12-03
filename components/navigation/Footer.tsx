@@ -18,8 +18,8 @@ export default function Footer() {
     <footer className="bg-[#24221E] text-[#F6F1E7]">
       <FolkBandPattern color="#C49A50" opacity={0.22} />
 
-      <div className="max-w-[1320px] mx-auto px-5 sm:px-8 pt-16 pb-12">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-12 pb-16 border-b border-white/12">
+      <div className="site-container pt-12 pb-8 lg:pt-14">
+        <div className="grid grid-cols-1 gap-8 border-b border-white/12 pb-10 md:grid-cols-12 lg:gap-12 lg:pb-12">
           <div className="md:col-span-5">
             <Link href="/" className="inline-flex items-center gap-4 group">
               <div className="w-14 h-14 rounded-full overflow-hidden bg-white border border-[#C49A50]/50 shrink-0 p-0.5">
@@ -169,7 +169,7 @@ export default function Footer() {
           </div>
         </div>
 
-        <div className="pt-8 flex flex-col md:flex-row items-start md:items-center justify-between gap-4 text-xs text-[#A39889]">
+        <div className="flex flex-col items-start justify-between gap-4 pt-6 text-xs text-[#A39889] md:flex-row md:items-center">
           <p>
             © {new Date().getFullYear()} {SITE_CONFIG.brandName}. All rights reserved.
           </p>

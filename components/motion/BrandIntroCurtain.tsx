@@ -1,24 +1,18 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { usePathname } from 'next/navigation';
 import gsap from 'gsap';
 import { X } from 'lucide-react';
-import {
-  INTRO_REPLAY_EVENT,
-  INTRO_SESSION_STORAGE_KEY,
-  shouldPlayBrandIntro,
-} from '@/lib/introSession';
+import { INTRO_REPLAY_EVENT } from '@/lib/introSession';
 
 /**
- * Branded 3VENI SPHERE opening curtain.
+ * Branded 3VENI SPHERE curtain played on request from the footer.
  * Animates a custom vector decomposition of the circular 4-quadrant emblem
  * (outer containment ring, clockwise swirling terracotta & olive quadrants,
- * central bindu, and split 3VENI SPHERE wordmark) in ~1.8s, once per session,
- * with immediate Skip (Esc/button), reduced-motion bypass, and Footer Replay support.
+ * central bindu, and split 3VENI SPHERE wordmark) with immediate Skip
+ * (Esc/button) and reduced-motion bypass.
  */
 export default function BrandIntroCurtain() {
-  const pathname = usePathname() || '/';
   const [isVisible, setIsVisible] = useState(false);
   const [playNonce, setPlayNonce] = useState(0);
 
@@ -34,11 +28,6 @@ export default function BrandIntroCurtain() {
   const tlRef = useRef<gsap.core.Timeline | null>(null);
 
   const finishCurtain = useCallback(() => {
-    try {
-      window.sessionStorage.setItem(INTRO_SESSION_STORAGE_KEY, '1');
-    } catch {
-      // Ignore storage access errors in private contexts
-    }
     setIsVisible(false);
   }, []);
 
@@ -58,32 +47,6 @@ export default function BrandIntroCurtain() {
       onComplete: finishCurtain,
     });
   }, [finishCurtain]);
-
-  // Initial session check scheduled via rAF to avoid SSR hydration mismatches
-  useEffect(() => {
-    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let hasPlayedInSession = false;
-    try {
-      hasPlayedInSession = window.sessionStorage.getItem(INTRO_SESSION_STORAGE_KEY) === '1';
-    } catch {
-      hasPlayedInSession = false;
-    }
-
-    if (
-      shouldPlayBrandIntro({
-        pathname,
-        hasPlayedInSession,
-        prefersReducedMotion,
-      })
-    ) {
-      const rafId = window.requestAnimationFrame(() => {
-        setIsVisible(true);
-        setPlayNonce((n) => n + 1);
-      });
-      return () => window.cancelAnimationFrame(rafId);
-    }
-    return undefined;
-  }, [pathname]);
 
   // Listen for on-demand Replay trigger (dispatched from Footer)
   useEffect(() => {

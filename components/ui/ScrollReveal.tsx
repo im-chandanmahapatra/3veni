@@ -2,7 +2,6 @@
 
 import { useEffect, useRef } from 'react';
 import type { ReactNode } from 'react';
-import Image from 'next/image';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 
@@ -149,78 +148,5 @@ export function EditorialHeadingReveal({
         );
       })}
     </Tag>
-  );
-}
-
-interface ParallaxPhotoFrameProps {
-  src: string;
-  alt: string;
-  aspectClassName?: string;
-  className?: string;
-  sizes?: string;
-  priority?: boolean;
-  hoverZoom?: boolean;
-}
-
-export function ParallaxPhotoFrame({
-  src,
-  alt,
-  aspectClassName = 'aspect-[16/10]',
-  className = '',
-  sizes = '(max-width: 1024px) 100vw, 58vw',
-  priority = false,
-  hoverZoom = true,
-}: ParallaxPhotoFrameProps) {
-  const containerRef = useRef<HTMLDivElement>(null);
-  const innerRef = useRef<HTMLDivElement>(null);
-
-  useEffect(() => {
-    const container = containerRef.current;
-    const inner = innerRef.current;
-    if (!container || !inner) return;
-
-    gsap.registerPlugin(ScrollTrigger);
-    const mm = gsap.matchMedia();
-
-    mm.add('(min-width: 1024px) and (prefers-reduced-motion: no-preference)', () => {
-      gsap.fromTo(
-        inner,
-        { yPercent: -3 },
-        {
-          yPercent: 3,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: container,
-            start: 'top bottom',
-            end: 'bottom top',
-            scrub: 0.65,
-          },
-        }
-      );
-    });
-
-    return () => {
-      mm.revert();
-    };
-  }, []);
-
-  return (
-    <div
-      ref={containerRef}
-      className={`relative overflow-hidden bg-[#EDE5D6] ${aspectClassName} ${className}`}
-    >
-      <div ref={innerRef} className="relative w-full h-[108%] -top-[4%] will-change-transform">
-        <Image
-          src={src}
-          alt={alt}
-          fill
-          sizes={sizes}
-          priority={priority}
-          className={`object-cover transition-transform duration-700 ease-out ${
-            hoverZoom ? 'group-hover:scale-[1.03] hover:scale-[1.02]' : ''
-          }`}
-        />
-      </div>
-    </div>
   );
 }

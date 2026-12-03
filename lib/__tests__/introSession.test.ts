@@ -1,48 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {
-  normalizeSlideIndex,
-  resolveSwipeAction,
-  shouldPlayBrandIntro,
-} from '../introSession';
-
-test('shouldPlayBrandIntro plays only on homepage first visit without reduced motion', () => {
-  assert.equal(
-    shouldPlayBrandIntro({
-      pathname: '/',
-      hasPlayedInSession: false,
-      prefersReducedMotion: false,
-    }),
-    true
-  );
-
-  assert.equal(
-    shouldPlayBrandIntro({
-      pathname: '/projects',
-      hasPlayedInSession: false,
-      prefersReducedMotion: false,
-    }),
-    false
-  );
-
-  assert.equal(
-    shouldPlayBrandIntro({
-      pathname: '/',
-      hasPlayedInSession: true,
-      prefersReducedMotion: false,
-    }),
-    false
-  );
-
-  assert.equal(
-    shouldPlayBrandIntro({
-      pathname: '/',
-      hasPlayedInSession: false,
-      prefersReducedMotion: true,
-    }),
-    false
-  );
-});
+import { normalizeSlideIndex, resolveSwipeAction } from '../introSession';
 
 test('normalizeSlideIndex wraps seamlessly forward and backward', () => {
   assert.equal(normalizeSlideIndex(0, -1, 4), 3);

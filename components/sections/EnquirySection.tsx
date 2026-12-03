@@ -13,6 +13,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { LAND_PLOTS, PREFERRED_LOCATIONS } from '@/data/properties';
+import { BARANGA_AREA } from '@/data/barangaSite';
 import { SITE_CONFIG, buildWhatsAppHref } from '@/config/siteConfig';
 import { validateEnquiryForm } from '@/lib/propertyFilters';
 import type {
@@ -26,14 +27,25 @@ import { EditorialHeadingReveal, EditorialReveal } from '@/components/ui/ScrollR
 interface EnquirySectionProps {
   initialInterest?: string;
   headingAsH1?: boolean;
+  sectionNumber?: string;
+  folioLabel?: string;
+  surface?: 'sandstone' | 'ivory';
 }
 
 function EnquirySectionInner({
   initialInterest = '',
   headingAsH1 = false,
+  sectionNumber = '06',
+  folioLabel = 'CHAPTER 06 · ADVISORY DESK',
+  surface = 'sandstone',
 }: EnquirySectionProps) {
   const searchParams = useSearchParams();
   const queryInterest = searchParams.get('interest') || initialInterest;
+  const requestedLocation = searchParams.get('location') ?? '';
+  const defaultLocation = PREFERRED_LOCATIONS.includes(requestedLocation)
+    ? requestedLocation
+    : PREFERRED_LOCATIONS[0]!;
+  const isBarangaEnquiry = defaultLocation === BARANGA_AREA;
   const headingTag = headingAsH1 ? 'h1' : 'h2';
 
   const [userEditedInterest, setUserEditedInterest] = useState<string | null>(null);
@@ -43,7 +55,7 @@ function EnquirySectionInner({
     fullName: '',
     phone: '',
     email: '',
-    preferredLocation: PREFERRED_LOCATIONS[0]!,
+    preferredLocation: '',
     message: '',
     companyWebsite: '',
   });
@@ -68,6 +80,7 @@ function EnquirySectionInner({
   const currentValues: EnquiryFormValues = {
     ...values,
     interestedIn: effectiveInterestedIn,
+    preferredLocation: values.preferredLocation || defaultLocation,
   };
 
   const handleChange = (field: keyof EnquiryFormValues, nextValue: string) => {
@@ -152,29 +165,31 @@ function EnquirySectionInner({
   return (
     <section
       id="contact"
-      className="bg-[#EDE5D6] text-[#24221E] py-24 lg:py-32 border-b border-[#D8CEBC]"
+      className={`${
+        surface === 'ivory' ? 'bg-[#F6F1E7]' : 'bg-[#EDE5D6]'
+      } text-[#24221E] py-24 lg:py-32 border-b border-[#D8CEBC]`}
     >
       <div className="max-w-[1320px] mx-auto px-5 sm:px-8">
         <SphereCrestDivider
           tone="light"
-          folioLabel="CHAPTER 06 · ADVISORY DESK"
+          folioLabel={folioLabel}
           className="mb-14"
         />
 
         <EditorialReveal className="grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-16">
           <div className="lg:col-span-5">
             <p className="text-[11px] font-semibold tracking-[0.2em] uppercase text-[#98400F] mb-3">
-              06. Private Enquiry
+              {sectionNumber}. Private Enquiry
             </p>
             <EditorialHeadingReveal
               as={headingTag}
-              segments={[{ text: 'Begin a conversation with 3VENI SPHERE.' }]}
+              segments={[{ text: isBarangaEnquiry ? 'Ask about the Baranga site.' : 'Begin a conversation with 3VENI SPHERE.' }]}
               className="font-editorial text-[clamp(2.25rem,3.9vw,3.5rem)] leading-[1.04] font-normal tracking-[-0.015em] text-balance"
             />
             <p className="mt-5 text-[15px] leading-[1.7] text-[#493023]">
-              Share your preferred plot size, land typology, or consultation timeline. Our advisory
-              team will prepare relevant parcel layouts and official documentation when phases are
-              active.
+              {isBarangaEnquiry
+                ? 'Tell us what you’d like to know about plot sizes, documents or directions. If you’d like to visit, include a day that suits you.'
+                : 'Share your preferred plot size, land typology, or consultation timeline. Our advisory team will prepare relevant parcel layouts and official documentation when phases are active.'}
             </p>
 
             <div className="mt-10 pt-8 border-t border-[#D8CEBC] space-y-5">
@@ -277,7 +292,7 @@ function EnquirySectionInner({
                         fullName: '',
                         phone: '',
                         email: '',
-                        preferredLocation: PREFERRED_LOCATIONS[0]!,
+                        preferredLocation: '',
                         message: '',
                         companyWebsite: '',
                       });
@@ -516,12 +531,12 @@ function EnquirySectionInner({
                       htmlFor="enquiry-location"
                       className="block text-xs font-semibold tracking-[0.1em] uppercase text-[#493023] mb-2"
                     >
-                      Preferred Terrain / Format <span className="text-[#98400F]">*</span>
+                      Preferred area or plot format <span className="text-[#98400F]">*</span>
                     </label>
                     <select
                       id="enquiry-location"
                       name="preferredLocation"
-                      value={values.preferredLocation}
+                      value={currentValues.preferredLocation}
                       onChange={(e) => handleChange('preferredLocation', e.target.value)}
                       className="w-full px-4 py-3 bg-white border border-[#D8CEBC] text-sm text-[#24221E] focus:outline-none focus:border-[#98400F]"
                     >

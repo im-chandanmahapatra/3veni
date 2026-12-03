@@ -1,0 +1,640 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=1280, height=720" />
+    <title>3VENI SPHERE — Land to Infrastructure Society Evolution</title>
+    <script src="./assets/gsap.min.js"></script>
+    <style>
+      :root {
+        --ivory: #f6f1e7;
+        --sandstone: #ede5d6;
+        --terracotta: #98400f;
+        --olive: #41490d;
+        --gold: #c49a50;
+        --gold-bright: #e5b87b;
+        --charcoal: #24221e;
+        --font-serif: Georgia, serif;
+        --font-sans: system-ui, sans-serif;
+        --font-mono: ui-monospace, monospace;
+      }
+
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+      }
+
+      html,
+      body {
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #1c1a16;
+        font-family: var(--font-sans);
+        color: var(--ivory);
+      }
+
+      #root {
+        position: relative;
+        width: 1280px;
+        height: 720px;
+        overflow: hidden;
+        background: #1c1a16;
+        perspective: 1400px;
+      }
+
+      .clip {
+        position: absolute;
+        inset: 0;
+        width: 1280px;
+        height: 720px;
+        pointer-events: none;
+      }
+
+      #webgl-stage {
+        position: absolute;
+        inset: 0;
+        width: 1280px;
+        height: 720px;
+        display: block;
+      }
+
+      /* Subtle editorial vignette for high-contrast corner typography */
+      .editorial-vignette {
+        position: absolute;
+        inset: 0;
+        background:
+          linear-gradient(180deg, rgba(24, 21, 17, 0.56) 0%, rgba(24, 21, 17, 0) 24%),
+          linear-gradient(0deg, rgba(24, 21, 17, 0.78) 0%, rgba(24, 21, 17, 0.25) 26%, rgba(24, 21, 17, 0) 46%);
+        pointer-events: none;
+      }
+
+      /* Preloaded textures (kept visually hidden offscreen but decoded for instant WebGL upload) */
+      .preload-textures {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        opacity: 0.001;
+        overflow: hidden;
+        pointer-events: none;
+      }
+
+      /* Top Architectural Bar */
+      .hud-top {
+        position: absolute;
+        top: 34px;
+        left: 44px;
+        right: 44px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .brand-pill {
+        display: inline-flex;
+        align-items: center;
+        gap: 10px;
+        padding: 8px 14px;
+        background: rgba(36, 34, 30, 0.84);
+        border: 1px solid rgba(196, 154, 80, 0.42);
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--ivory);
+      }
+
+      .brand-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--gold-bright);
+      }
+
+      .year-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 14px;
+        padding: 8px 16px;
+        background: rgba(36, 34, 30, 0.88);
+        border: 1px solid rgba(196, 154, 80, 0.45);
+        font-family: var(--font-mono);
+        font-size: 12px;
+        letter-spacing: 0.14em;
+        text-transform: uppercase;
+        color: var(--ivory);
+      }
+
+      .year-badge strong {
+        color: var(--gold-bright);
+        font-weight: 600;
+      }
+
+      /* Bottom Chapter Captions (one per phase, cleanly animated) */
+      .chapter-card {
+        position: absolute;
+        left: 44px;
+        bottom: 58px;
+        max-width: 660px;
+        padding: 16px 22px;
+        background: rgba(30, 27, 23, 0.82);
+        border-left: 3px solid var(--terracotta);
+        border-top: 1px solid rgba(246, 241, 231, 0.12);
+        border-right: 1px solid rgba(246, 241, 231, 0.12);
+        border-bottom: 1px solid rgba(246, 241, 231, 0.12);
+        opacity: 0;
+        transform: translateY(14px);
+      }
+
+      .chapter-eyebrow {
+        font-family: var(--font-mono);
+        font-size: 11px;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--gold-bright);
+        margin-bottom: 6px;
+      }
+
+      .chapter-title {
+        font-family: var(--font-serif);
+        font-size: 28px;
+        line-height: 1.16;
+        font-weight: 400;
+        color: var(--ivory);
+      }
+
+      .chapter-sub {
+        margin-top: 6px;
+        font-size: 13px;
+        line-height: 1.45;
+        color: var(--sandstone);
+      }
+
+      /* Bottom-Right Readiness Card */
+      .readiness-pill {
+        position: absolute;
+        right: 44px;
+        bottom: 58px;
+        padding: 12px 18px;
+        background: rgba(30, 27, 23, 0.86);
+        border: 1px solid rgba(196, 154, 80, 0.4);
+        text-align: right;
+      }
+
+      .readiness-label {
+        font-family: var(--font-mono);
+        font-size: 10px;
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--sandstone);
+      }
+
+      .readiness-value {
+        margin-top: 4px;
+        font-family: var(--font-mono);
+        font-size: 22px;
+        font-weight: 600;
+        color: var(--gold-bright);
+      }
+
+      /* Bottom Timeline Hairline */
+      .timeline-rail {
+        position: absolute;
+        left: 44px;
+        right: 44px;
+        bottom: 28px;
+        height: 3px;
+        background: rgba(246, 241, 231, 0.22);
+        overflow: hidden;
+      }
+
+      .timeline-fill {
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(90deg, #98400f 0%, #c49a50 55%, #e5b87b 100%);
+        transform-origin: left center;
+        transform: scaleX(0);
+      }
+    </style>
+  </head>
+  <body>
+    <div
+      id="root"
+      data-composition-id="main"
+      data-start="0"
+      data-duration="12"
+      data-width="1280"
+      data-height="720"
+    >
+      <!-- Preloaded high-res architectural evolution plates -->
+      <div class="preload-textures" aria-hidden="true">
+        <img id="tex-0" src="./assets/phase-0-raw-land.jpg" alt="" />
+        <img id="tex-1" src="./assets/phase-1-civic-spine.jpg" alt="" />
+        <img id="tex-2" src="./assets/phase-2-emerging-society.jpg" alt="" />
+        <img id="tex-3" src="./assets/phase-3-mature-society.jpg" alt="" />
+      </div>
+
+      <!-- Deterministic 3D WebGL Terrain & Society Flyover Layer -->
+      <div id="stage-clip" class="clip" data-start="0" data-duration="12" data-track-index="0">
+        <canvas id="webgl-stage" width="1280" height="720" data-layout-allow-overflow></canvas>
+        <div class="editorial-vignette"></div>
+      </div>
+
+      <!-- Persistent Architectural Framing HUD -->
+      <div id="hud-clip" class="clip" data-start="0" data-duration="12" data-track-index="1">
+        <div class="hud-top">
+          <div class="brand-pill" data-layout-ignore>
+            <span class="brand-dot"></span>
+            <span>3VENI SPHERE · 3D INFRASTRUCTURE EVOLUTION</span>
+          </div>
+          <div class="year-badge" data-layout-ignore>
+            <span id="hud-phase-label">STAGE 01</span>
+            <strong id="hud-year-label">NORMAL LAND</strong>
+          </div>
+        </div>
+
+        <div class="readiness-pill" data-layout-ignore>
+          <div class="readiness-label">Infrastructure Readiness</div>
+          <div class="readiness-value" id="hud-readiness">15%</div>
+        </div>
+
+        <div class="timeline-rail">
+          <div class="timeline-fill" id="timeline-fill"></div>
+        </div>
+      </div>
+
+      <!-- Phase 0 Caption (0s - 1.7s) -->
+      <div id="caption-0" class="clip" data-start="0" data-duration="1.7" data-track-index="2">
+        <div class="chapter-card" id="card-0">
+          <div class="chapter-eyebrow" data-layout-ignore>Stage 01 · Normal Land Baseline</div>
+          <h1 class="chapter-title">Raw Contoured Earth &amp; Survey Boundaries</h1>
+          <p class="chapter-sub" data-layout-ignore>
+            Natural meadow slopes, mature native trees, and stone survey markers prior to civic roads.
+          </p>
+        </div>
+      </div>
+
+      <!-- Phase 1 Caption (1.7s - 4.2s) -->
+      <div id="caption-1" class="clip" data-start="1.7" data-duration="2.5" data-track-index="2">
+        <div class="chapter-card" id="card-1">
+          <div class="chapter-eyebrow" data-layout-ignore>Stage 02 · Civic Spine</div>
+          <h2 class="chapter-title">40 ft Stone-Curbed Avenues &amp; Concealed Utilities</h2>
+          <p class="chapter-sub" data-layout-ignore>
+            All-weather roads, dry-stone plot terraces, entry gatehouse, drainage, and avenue saplings.
+          </p>
+        </div>
+      </div>
+
+      <!-- Phase 2 Caption (4.2s - 7.3s) -->
+      <div id="caption-2" class="clip" data-start="4.2" data-duration="3.1" data-track-index="2">
+        <div class="chapter-card" id="card-2">
+          <div class="chapter-eyebrow" data-layout-ignore>Stage 03 · Society Commons</div>
+          <h2 class="chapter-title">Community Park Pavilion &amp; First Courtyard Homes</h2>
+          <p class="chapter-sub" data-layout-ignore>
+            Landscaped commons open as early homeowners raise sandstone and rammed-earth residences.
+          </p>
+        </div>
+      </div>
+
+      <!-- Phase 3 Caption (7.3s - 12.0s) -->
+      <div id="caption-3" class="clip" data-start="7.3" data-duration="4.7" data-track-index="2">
+        <div class="chapter-card" id="card-3">
+          <div class="chapter-eyebrow" data-layout-ignore>Stage 04 · Thriving Society</div>
+          <h2 class="chapter-title">Tree-Canopied Neighborhood &amp; Living Infrastructure</h2>
+          <p class="chapter-sub" data-layout-ignore>
+            Inhabited architectural society with lush shade canopy, landscaped greens, and courtyard homes.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <script>
+      (function () {
+        const canvas = document.getElementById("webgl-stage");
+        const hudPhase = document.getElementById("hud-phase-label");
+        const hudYear = document.getElementById("hud-year-label");
+        const hudReadiness = document.getElementById("hud-readiness");
+
+        const texImages = [
+          document.getElementById("tex-0"),
+          document.getElementById("tex-1"),
+          document.getElementById("tex-2"),
+          document.getElementById("tex-3"),
+        ];
+
+        // Deterministic animation state driven strictly by GSAP paused timeline
+        const state = {
+          mix01: 0,
+          mix12: 0,
+          mix23: 0,
+          camYaw: -0.055,
+          camPitch: 0.045,
+          camZoom: 1.04,
+          camPanX: -0.018,
+          camPanY: 0.012,
+          readiness: 15,
+          yearFloat: 0,
+          sunGlow: 0.08,
+        };
+
+        // --- WebGL 3D Contoured Terrain & Smooth Frontier Transition Renderer ---
+        const gl =
+          canvas.getContext("webgl", { alpha: false, antialias: true, preserveDrawingBuffer: true }) ||
+          canvas.getContext("experimental-webgl", { alpha: false, antialias: true, preserveDrawingBuffer: true });
+
+        let glProgram = null;
+        let glTextures = [null, null, null, null];
+        let glIndexCount = 0;
+
+        if (gl) {
+          const vsSource = `
+            attribute vec2 aPos;
+            attribute vec2 aUv;
+            uniform float uZoom;
+            uniform float uYaw;
+            uniform float uPitch;
+            uniform vec2 uPan;
+            varying vec2 vUv;
+            varying float vDepthGlow;
+
+            void main() {
+              vUv = aUv;
+
+              // Subtle 3D valley contour relief: horizon recedes back, hillside ridges lift gently
+              float valleyDip = -0.042 * sin(aUv.x * 3.14159) * smoothstep(0.2, 0.9, aUv.y);
+              float ridgeLift = 0.055 * smoothstep(0.15, 0.85, 1.0 - aUv.y) * (0.5 + 0.5 * cos((aUv.x - 0.5) * 3.8));
+              float z = valleyDip + ridgeLift;
+
+              // 3D camera rotation around terrain pivot
+              vec3 p = vec3(aPos.x * 1.14, aPos.y * 1.14, z);
+              float cy = cos(uYaw);
+              float sy = sin(uYaw);
+              float cp = cos(uPitch);
+              float sp = sin(uPitch);
+
+              // Yaw around Y
+              float x1 = p.x * cy - p.z * sy;
+              float z1 = p.x * sy + p.z * cy;
+              // Pitch around X
+              float y2 = p.y * cp - z1 * sp;
+              float z2 = p.y * sp + z1 * cp;
+
+              // Perspective projection with gentle zoom and pan
+              float focal = 2.45;
+              float persp = focal / (focal - z2 * 0.45);
+              vec2 projected = (vec2(x1, y2) * uZoom + uPan) * persp;
+
+              vDepthGlow = clamp(ridgeLift * 10.0, 0.0, 1.0);
+              gl_Position = vec4(projected, 0.0, 1.0);
+            }
+          `;
+
+          const fsSource = `
+            precision highp float;
+            varying vec2 vUv;
+            varying float vDepthGlow;
+
+            uniform sampler2D uTex0;
+            uniform sampler2D uTex1;
+            uniform sampler2D uTex2;
+            uniform sampler2D uTex3;
+
+            uniform float uMix01;
+            uniform float uMix12;
+            uniform float uMix23;
+            uniform float uSunGlow;
+
+            float organicSweep(vec2 uv, float progress) {
+              // Sweeps cleanly from foreground entrance avenue upward into the valley hills
+              float wave = 0.035 * sin(uv.x * 9.0) + 0.025 * cos(uv.x * 5.0);
+              float spatial = (1.0 - uv.y) * 0.72 + abs(uv.x - 0.5) * 0.14 + wave;
+              float edge = progress * 1.24 - 0.12;
+              return 1.0 - smoothstep(edge - 0.16, edge + 0.04, spatial);
+            }
+
+            void main() {
+              vec3 c0 = texture2D(uTex0, vUv).rgb;
+              vec3 c1 = texture2D(uTex1, vUv).rgb;
+              vec3 c2 = texture2D(uTex2, vUv).rgb;
+              vec3 c3 = texture2D(uTex3, vUv).rgb;
+
+              float t01 = clamp(organicSweep(vUv, uMix01) * smoothstep(0.0, 0.25, uMix01), 0.0, 1.0);
+              if (uMix01 >= 0.999) t01 = 1.0;
+
+              float t12 = clamp(organicSweep(vUv, uMix12) * smoothstep(0.0, 0.25, uMix12), 0.0, 1.0);
+              if (uMix12 >= 0.999) t12 = 1.0;
+
+              float t23 = clamp(organicSweep(vUv, uMix23) * smoothstep(0.0, 0.25, uMix23), 0.0, 1.0);
+              if (uMix23 >= 0.999) t23 = 1.0;
+
+              vec3 col = mix(c0, c1, t01);
+              col = mix(col, c2, t12);
+              col = mix(col, c3, t23);
+
+              // Subtle golden-hour atmospheric highlight across upper horizon & maturing canopy
+              float skyBand = smoothstep(0.55, 0.05, vUv.y);
+              col += vec3(0.11, 0.075, 0.03) * uSunGlow * skyBand * (0.5 + 0.5 * vDepthGlow);
+
+              gl_FragColor = vec4(col, 1.0);
+            }
+          `;
+
+          function compileShader(type, src) {
+            const sh = gl.createShader(type);
+            gl.shaderSource(sh, src);
+            gl.compileShader(sh);
+            return sh;
+          }
+
+          const vs = compileShader(gl.VERTEX_SHADER, vsSource);
+          const fs = compileShader(gl.FRAGMENT_SHADER, fsSource);
+          glProgram = gl.createProgram();
+          gl.attachShader(glProgram, vs);
+          gl.attachShader(glProgram, fs);
+          gl.linkProgram(glProgram);
+          gl.useProgram(glProgram);
+
+          // Build subdivided 72x42 3D terrain grid
+          const cols = 72;
+          const rows = 42;
+          const verts = [];
+          const indices = [];
+
+          for (let r = 0; r <= rows; r++) {
+            const v = r / rows;
+            const y = 1.0 - v * 2.0;
+            for (let c = 0; c <= cols; c++) {
+              const u = c / cols;
+              const x = u * 2.0 - 1.0;
+              verts.push(x, y, u, v);
+            }
+          }
+
+          for (let r = 0; r < rows; r++) {
+            for (let c = 0; c < cols; c++) {
+              const i0 = r * (cols + 1) + c;
+              const i1 = i0 + 1;
+              const i2 = i0 + (cols + 1);
+              const i3 = i2 + 1;
+              indices.push(i0, i2, i1, i1, i2, i3);
+            }
+          }
+
+          glIndexCount = indices.length;
+
+          const vbo = gl.createBuffer();
+          gl.bindBuffer(gl.ARRAY_BUFFER, vbo);
+          gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(verts), gl.STATIC_DRAW);
+
+          const ibo = gl.createBuffer();
+          gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, ibo);
+          gl.bufferData(gl.ELEMENT_ARRAY_BUFFER, new Uint16Array(indices), gl.STATIC_DRAW);
+
+          const aPosLoc = gl.getAttribLocation(glProgram, "aPos");
+          const aUvLoc = gl.getAttribLocation(glProgram, "aUv");
+          gl.enableVertexAttribArray(aPosLoc);
+          gl.vertexAttribPointer(aPosLoc, 2, gl.FLOAT, false, 16, 0);
+          gl.enableVertexAttribArray(aUvLoc);
+          gl.vertexAttribPointer(aUvLoc, 2, gl.FLOAT, false, 16, 8);
+
+          function uploadTexture(img, unit) {
+            const tex = gl.createTexture();
+            gl.activeTexture(gl.TEXTURE0 + unit);
+            gl.bindTexture(gl.TEXTURE_2D, tex);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+            gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+            if (img && img.complete && img.naturalWidth > 0) {
+              gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+            } else {
+              gl.texImage2D(
+                gl.TEXTURE_2D,
+                0,
+                gl.RGB,
+                1,
+                1,
+                0,
+                gl.RGB,
+                gl.UNSIGNED_BYTE,
+                new Uint8Array([36, 34, 30])
+              );
+            }
+            return tex;
+          }
+
+          texImages.forEach((img, idx) => {
+            glTextures[idx] = uploadTexture(img, idx);
+            if (!img.complete) {
+              img.addEventListener("load", () => {
+                gl.activeTexture(gl.TEXTURE0 + idx);
+                gl.bindTexture(gl.TEXTURE_2D, glTextures[idx]);
+                gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, img);
+                renderScene();
+              });
+            }
+          });
+        }
+
+        function renderScene() {
+          // Update dynamic HUD readouts deterministically
+          const yr = Math.max(0, Math.min(12, Math.round(state.yearFloat)));
+          hudReadiness.textContent = Math.round(state.readiness) + "%";
+
+          if (yr === 0) {
+            hudPhase.textContent = "STAGE 01";
+            hudYear.textContent = "NORMAL LAND";
+          } else if (yr <= 2) {
+            hudPhase.textContent = "STAGE 02";
+            hudYear.textContent = "ROADS & UTILITIES";
+          } else if (yr <= 5) {
+            hudPhase.textContent = "STAGE 03";
+            hudYear.textContent = "SOCIETY COMMONS";
+          } else {
+            hudPhase.textContent = "STAGE 04";
+            hudYear.textContent = "THRIVING SOCIETY";
+          }
+
+          if (!gl || !glProgram) return;
+          gl.viewport(0, 0, canvas.width, canvas.height);
+          gl.clearColor(0.11, 0.1, 0.086, 1.0);
+          gl.clear(gl.COLOR_BUFFER_BIT);
+
+          gl.useProgram(glProgram);
+          for (let i = 0; i < 4; i++) {
+            gl.activeTexture(gl.TEXTURE0 + i);
+            gl.bindTexture(gl.TEXTURE_2D, glTextures[i]);
+            gl.uniform1i(gl.getUniformLocation(glProgram, "uTex" + i), i);
+          }
+
+          gl.uniform1f(gl.getUniformLocation(glProgram, "uMix01"), state.mix01);
+          gl.uniform1f(gl.getUniformLocation(glProgram, "uMix12"), state.mix12);
+          gl.uniform1f(gl.getUniformLocation(glProgram, "uMix23"), state.mix23);
+          gl.uniform1f(gl.getUniformLocation(glProgram, "uZoom"), state.camZoom);
+          gl.uniform1f(gl.getUniformLocation(glProgram, "uYaw"), state.camYaw);
+          gl.uniform1f(gl.getUniformLocation(glProgram, "uPitch"), state.camPitch);
+          gl.uniform2f(gl.getUniformLocation(glProgram, "uPan"), state.camPanX, state.camPanY);
+          gl.uniform1f(gl.getUniformLocation(glProgram, "uSunGlow"), state.sunGlow);
+
+          gl.drawElements(gl.TRIANGLES, glIndexCount, gl.UNSIGNED_SHORT, 0);
+        }
+
+        // Master 12-Second Paused GSAP Timeline (1 second = 1 year)
+        const tl = gsap.timeline({
+          paused: true,
+          onUpdate: renderScene,
+        });
+
+        // Continuous 3D aerial drone camera glide across 0s -> 12s
+        tl.to(
+          state,
+          {
+            camYaw: 0.048,
+            camPitch: -0.025,
+            camZoom: 1.11,
+            camPanX: 0.014,
+            camPanY: -0.01,
+            yearFloat: 12,
+            duration: 12,
+            ease: "none",
+          },
+          0
+        );
+
+        // Progress hairline across 0s -> 12s
+        tl.fromTo(
+          "#timeline-fill",
+          { scaleX: 0 },
+          { scaleX: 1, duration: 12, ease: "none" },
+          0
+        );
+
+        // Phase transitions & infrastructure readiness progression
+        // 1.0s -> 2.6s: Raw land -> Civic Spine (Years 1-2)
+        tl.to(state, { mix01: 1, readiness: 48, sunGlow: 0.25, duration: 1.6, ease: "power2.inOut" }, 1.0);
+        // 3.4s -> 5.2s: Civic Spine -> Social Commons & First Villas (Years 3-5)
+        tl.to(state, { mix12: 1, readiness: 78, sunGlow: 0.55, duration: 1.8, ease: "power2.inOut" }, 3.4);
+        // 6.2s -> 8.6s: Emerging Society -> Mature Tree-Canopied Society (Years 6-12)
+        tl.to(state, { mix23: 1, readiness: 100, sunGlow: 0.92, duration: 2.4, ease: "power2.inOut" }, 6.2);
+
+        // Smooth Chapter Caption Cards (synced to data-start / data-duration clips)
+        tl.fromTo("#card-0", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 0);
+        tl.to("#card-0", { opacity: 0, y: -8, duration: 0.25, ease: "power2.in" }, 1.42);
+
+        tl.fromTo("#card-1", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 1.72);
+        tl.to("#card-1", { opacity: 0, y: -8, duration: 0.25, ease: "power2.in" }, 3.92);
+
+        tl.fromTo("#card-2", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.35, ease: "power3.out" }, 4.22);
+        tl.to("#card-2", { opacity: 0, y: -8, duration: 0.25, ease: "power2.in" }, 7.02);
+
+        tl.fromTo("#card-3", { opacity: 0, y: 12 }, { opacity: 1, y: 0, duration: 0.4, ease: "power3.out" }, 7.32);
+
+        window.__timelines = window.__timelines || {};
+        window.__timelines["main"] = tl;
+        tl.seek(0);
+        renderScene();
+      })();
+    </script>
+  </body>
+</html>

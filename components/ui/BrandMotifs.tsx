@@ -28,7 +28,7 @@ export function SphereCrestDivider({
   return (
     <div className={`flex items-center gap-4 ${className}`} aria-hidden="true">
       {folioLabel && (
-        <span className={`font-mono text-[10px] tracking-[0.22em] uppercase shrink-0 ${labelColor}`}>
+        <span className={`min-w-0 font-mono text-[10px] tracking-[0.22em] uppercase ${labelColor}`}>
           {folioLabel}
         </span>
       )}

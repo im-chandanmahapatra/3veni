@@ -1,25 +1,4 @@
-export const INTRO_SESSION_STORAGE_KEY = '3veni:intro-played';
 export const INTRO_REPLAY_EVENT = '3veni:replay-intro';
-
-export interface IntroPlaybackContext {
-  pathname: string;
-  hasPlayedInSession: boolean;
-  prefersReducedMotion: boolean;
-}
-
-/**
- * Determines whether the branded 3VENI curtain should play automatically.
- * Only plays on first arrival to the homepage when reduced motion is not active.
- */
-export function shouldPlayBrandIntro({
-  pathname,
-  hasPlayedInSession,
-  prefersReducedMotion,
-}: IntroPlaybackContext): boolean {
-  if (prefersReducedMotion) return false;
-  if (hasPlayedInSession) return false;
-  return pathname === '/';
-}
 
 /**
  * Safely wraps carousel indices forward or backward across any slide collection.

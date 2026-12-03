@@ -153,6 +153,7 @@ export default function HeroSection() {
     <section
       ref={sectionRef}
       id="home"
+      tabIndex={-1}
       onMouseEnter={() => setIsPaused(true)}
       onMouseLeave={() => setIsPaused(false)}
       onPointerDown={handlePointerDown}
@@ -180,9 +181,6 @@ export default function HeroSection() {
                 src={vista.image}
                 alt={vista.imageAlt}
                 fill
-                priority={idx === 0}
-                loading="eager"
-                fetchPriority={idx === 0 ? 'high' : 'auto'}
                 sizes="100vw"
                 className={`object-cover object-center ${
                   isCurrent ? 'hero-vista-active' : ''

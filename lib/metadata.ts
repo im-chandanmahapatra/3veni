@@ -6,6 +6,7 @@ export interface RouteSeoOptions {
   description: string;
   path: string;
   image?: string;
+  imageSize?: { width: number; height: number };
   noIndex?: boolean;
   type?: 'website' | 'article';
 }
@@ -15,6 +16,7 @@ export function createPageMetadata({
   description,
   path,
   image = SITE_CONFIG.heroFallbackPath,
+  imageSize = { width: 1376, height: 768 },
   noIndex = false,
   type = 'website',
 }: RouteSeoOptions): Metadata {
@@ -47,8 +49,7 @@ export function createPageMetadata({
       images: [
         {
           url: imageUrl,
-          width: 1376,
-          height: 768,
+          ...imageSize,
           alt: `${title} — ${SITE_CONFIG.brandName}`,
         },
       ],
